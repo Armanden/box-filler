@@ -3,35 +3,64 @@ package main
 import rl "vendor:raylib"
 import "core:math"
 
-
-
 main :: proc() {
-    rl.InitWindow(800, 600, "Box-Filler")
+    rl.InitWindow(800, 600, "Box Filler - Tangent Sweep")
     defer rl.CloseWindow()
 
     rl.SetTargetFPS(60)
 
-    Point_x: i32 = 250.0
-    Point_y: i32 = 200.0
-    angle: f32 = 45.0
+    // Box parameters
+    box_x: i32 = 250
+    box_y: i32 = 200
+    box_w: i32 = 300
+    box_h: i32 = 200
+
+    // Sweep parameters
+    start_x: i32 = box_x          // ray origin
+    start_y: i32 = box_y
+    angle: f32 = 0.0              // start angle in degrees
+    angle_step: f32 = 1.0         // increment per frame
+
+    // Draw once and keep the lines for filling
+    rl.ClearBackground(rl.BLACK)
 
     for !rl.WindowShouldClose() {
 
         rl.BeginDrawing()
-        rl.ClearBackground(rl.BLACK)
 
-        // box
-        rl.DrawRectangle(Point_x, Point_y, 300, 200, rl.GRAY)
-        rl.DrawRectangle(252, 202, 296, 196, rl.BLACK)
+        // Draw the box frame
+        rl.DrawRectangleLines(box_x, box_y, box_w, box_h, rl.GRAY)
 
-		dx: f32 = f32(Point_x + 50)
-		angle_rad := angle * (math.PI / 180.0)
-		End_y := f32(Point_y) + math.tan(angle_rad) * dx
+        // Convert angle to radians
+        angle_rad := angle * (math.PI / 180.0)
 
+        // Direction vector
+        dir_x : f32 = math.cos(angle_rad)
+        dir_y : f32 = math.sin(angle_rad)
 
-        rl.DrawLine(Point_x, Point_y, i32(End_y), i32(dx), rl.RED)
+        // Calculate t values for intersection with each box side
+        t_right  : f32 = (f32(box_x + box_w) - f32(start_x)) / dir_x
+        t_left   : f32 = (f32(box_x)         - f32(start_x)) / dir_x
+        t_bottom : f32 = (f32(box_y + box_h) - f32(start_y)) / dir_y
+        t_top    : f32 = (f32(box_y)         - f32(start_y)) / dir_y
 
-       
+        // Find nearest positive t
+        t : f32 = 1e9
+        if t_right  > 0.0 do t = math.min(t, t_right)
+        if t_left   > 0.0 do t = math.min(t, t_left)
+        if t_bottom > 0.0 do t = math.min(t, t_bottom)
+        if t_top    > 0.0 do t = math.min(t, t_top)
+
+        // Compute endpoint
+        end_x : f32 = f32(start_x) + dir_x * t
+        end_y : f32 = f32(start_y) + dir_y * t
+
+        // Draw line in red
+        rl.DrawLine(start_x, start_y, i32(end_x), i32(end_y), rl.RED)
+
+        // Increment angle for next frame
+        angle += angle_step
+        if angle >= 360.0 do angle = 0.0
 
         rl.EndDrawing()
     }
