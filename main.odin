@@ -33,7 +33,10 @@ main :: proc() {
 
         // Convert angle to radians
         angle_rad := angle * (math.PI / 180.0)
+        max_angle_rad: f32 = 90.0 * (math.PI / 180.0)  // maximum sweep in radians (example: 120°)	
 
+		if angle_rad <= max_angle_rad {
+        
         // Direction vector
         dir_x : f32 = math.cos(angle_rad)
         dir_y : f32 = math.sin(angle_rad)
@@ -57,6 +60,8 @@ main :: proc() {
 
         // Draw line in red
         rl.DrawLine(start_x, start_y, i32(end_x), i32(end_y), rl.RED)
+		}
+
 
         // Increment angle for next frame
         angle += angle_step
